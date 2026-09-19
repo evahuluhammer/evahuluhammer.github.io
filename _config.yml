@@ -13,9 +13,9 @@ title                    : "Zhongruo Wang"
 title_separator          : "-"
 name                     : &name "Zhongruo Wang"
 description              : &description "Zhongruo Wang's academic homepage"
-url                      : https://wangzhongruo.github.io
+url                      : https://evahuluhammer.github.io
 baseurl                  : "" # the subpath of your site, e.g. "/blog"
-repository               : "wangzhongruo/wangzhongruo.github.io"
+repository               : "evahuluhammer/evahuluhammer.github.io"
 
 # Site Author - The following control what appear as part of the author content on the side bar.
 #               If a field is blank the icon and link will not appear, otherwise it will be shown.
