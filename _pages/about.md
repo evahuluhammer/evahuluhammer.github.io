@@ -13,6 +13,42 @@ My research centers on reinforcement learning and policy optimization for large 
 
 You can find me on [Google Scholar](https://scholar.google.com/citations?hl=en&user=40szSMwAAAAJ), [OpenReview](https://openreview.net/profile?id=~Zhongruo_Wang2), and [LinkedIn](https://www.linkedin.com/in/zhongruo-wang-a24a5078/).
 
+Experience
+======
+**Applied Scientist II, Amazon Store Foundational AI** (2022–present)
+
+**Agentic Systems & Reinforcement Learning (2026)**
+* **Production shopping agent:** Post-trained a tool-using shopping agent LLM, now online serving part of the traffic in the US marketplace, that answers product questions via multi-step tool and skill calls under a long, frequently edited system prompt.
+* **Self-improving synthetic data engine:** Built an agentic pipeline that creates synthetic post-training data to improve instruction following and reduce answer defects. An LLM agent writes single-rule prompt edits (new formats, reversed behaviors, new tools/skills) with executable verifiers that a second LLM tries to break; verified contrastive pairs then differ only in that rule and replay identical live tool results, so the model learns to follow the current prompt rather than old habits. Each round targets the cases the current model still fails, with multi-layer benchmark decontamination.
+* **Answer-quality judges:** Designed multi-dimensional judge prompts for internal shopping answer-quality checking, so customers get correct, complete and safe answers: an agentic accuracy judge re-checks each factual claim against the live product page with retrieval tools, aligned with the production defect-audit standard; rubric judges cover informativeness, concision, recommendation quality and safety hedging.
+* **Mixed RLVR + judge curriculum reward:** Designed an SFT→RL (GSPO) recipe that jointly optimizes instruction following and answer quality: verifiable rule rewards on both edited and control prompts, tool-choice rewards, and judge-based answer rewards with a factual-defect veto, scheduled from weighted to gated. The agent improved recommendation quality, multi-turn history use and safety referrals over SFT and outperformed Claude Haiku on these benchmarks.
+* **Personalized search agent over diverse customer memory (mentored intern):** Trained an agent with RLVR to answer questions over years-long, heterogeneous shopping histories stored as external files, querying them through SQL / code tools instead of long context; introduced the ShopTrajQA long-trajectory benchmark.
+
+**Rufus Personalized Co-pilot Model: Behavior Foundation LLM (2025–2026)**
+* **Goal:** an LLM that reasons over customers' shopping histories to infer intent, long- vs. short-term preferences and likely next actions, serving as Rufus's personalization co-pilot with a real-time customer profile.
+* **Backbone choice:** behavioral continued pre-training on a large internal dense model preserved general ability but was too costly to serve, while small dense backbones kept forgetting; chose a sparse MoE backbone for small-model latency with much larger capacity to absorb behavior data without forgetting.
+* **Behavioral mid-training:** continued pre-training on customer search/click/cart/purchase trajectories (older history compressed, recent in full). Mixing studies showed that a small behavior-data share with a gradual curriculum avoids forgetting while 50/50 mixing badly degrades; shuffled search-result order and randomized trajectory starts to remove shortcuts.
+* **Annealing & long context:** annealed with synthetic behavior summaries and QA, which proved essential for post-training; extended context to long windows (ABF, YaRN) for long customer journeys.
+* **Behavior-reasoning post-training:** SFT on rubric-filtered, rejection-sampled teacher chain-of-thought plus general data; RL on a taxonomy of behavior-reasoning tasks, each with a hidden LLM-judge rubric (faithfulness, relevance, exploration).
+* **Impact:** on par with frontier models on grounded behavior-reasoning QA while keeping general capability; as Rufus's personalization layer, improved personalization helpfulness over Claude Sonnet and lifted engagement in an online A/B test.
+
+**Enterprise LLMs for Shopping-Related Generative Tasks (2024–2025)**
+* **Pre-training from scratch:** pre-trained dense enterprise LLMs from scratch for full IP ownership on web, product-catalog, knowledge-graph-derived and synthetic reasoning data; used data scaling laws to select the pre-training mixture and optimized architecture for training throughput.
+* **Mid-training / annealing:** WSD schedule with virtual stages for cheap annealing-data ablations. Controlled studies showed large gains from a small share of synthetic instruction data and end-of-curriculum instruction data, further gains from rewritten web data, best results with shopping QA kept throughout annealing, and negative marginal returns from extra synthetic reasoning data.
+* **Knowledge distillation:** offline logit knowledge distillation during pre-training and annealing; the released model beats a same-size Qwen3 model on Shopping MMLU, MMLU-Pro, IFEval and internal behavior benchmarks.
+* **Domain post-training on open backbones:** adapted Phi-3-mini, Qwen2.5 and Qwen3 to low-latency shopping generative tasks (search autocomplete, ads query rewriting, product title rewriting, product feature/attribute generation, query understanding and history-based personalization) via continued pre-training with general replay; short annealing plus weight merging with the instruct model to recover instruction following; small multi-task instruction tuning; GRPO with verifiable instruction-following and task rewards, which preserved general ability better than SFT or DPO; and distillation from larger same-family teachers via synthetic data and on-policy logit distillation. Released models beat same-size Qwen-Instruct on internal shopping benchmarks while matching or exceeding it on IFEval.
+
+**Generative Recommender for Unified Search and Recommendation (2025)**
+* **SynerGen (corresponding author):** a decoder-only generative recommender that replaces the retrieve-then-rank cascade with one backbone for both personalized search and query-free recommendation, and for both retrieval and ranking. Items fuse a frozen LM semantic embedding with a learned ID embedding; task tokens plus a task-specific attention mask train all tasks in one forward pass.
+* **Time-aware RoPE:** rotary embeddings on each event's timestamp instead of its sequence index, so attention depends on real elapsed time.
+* **Scale & impact:** InfoNCE retrieval with impressed-but-not-clicked hard negatives and pointwise + pairwise ranking, scaled to a large model on Amazon-scale search and engagement data; beat HSTU, HLLM and UniSAR on public benchmarks and helped launch early-stage ranking for Ads CTR and Ads sourcing models.
+
+**Earlier (2022–2024):** RoBERTa and graph behavior foundation models for search/ads retrieval and recommendation; instruction-following LLM embedding models jointly trained with a DIN recommender.
+
+**Research Intern, Facebook (AI Integrity)** (2021)
+
+**Research Intern, Alibaba** (2020)
+
 Research Impact
 ======
 My research spans the post-training of large language models with reinforcement learning and the optimization theory that underlies modern machine learning.
@@ -62,17 +98,6 @@ Representative citing work across its NeurIPS 2020 Workshop, arXiv, and journal 
 | 2021 | AISTATS | AdaGDA: Faster Adaptive Gradient Descent Ascent Methods for Minimax Optimization |
 | 2021 | SIAM J. Opt. | Efficient Search of First-Order Nash Equilibria in Nonconvex-Concave Smooth Min-Max Problems |
 | 2020 | JMLR | Accelerated Zeroth-Order and First-Order Momentum Methods from Mini to Minimax Optimization |
-
-Experience
-======
-At Amazon Store Foundational AI, I have worked on:
-
-* **2022–2023** — RoBERTa-based behavior foundation models and graph models for search/ads retrieval and recommendation.
-* **2024** — Instruction-following LLM-based embedding models for retrieval and recommendation.
-* **2024** — Generative recommender for customer representation (Synergen).
-* **2025** — Small language model pretraining, midtraining, and post-training (on-policy distillation, RLVR) for shopping generative tasks such as query rewrite, final-stage ranking, and shopping mission generation.
-* **2025** — Foundation model post-training on user behavior data.
-* **2026** — Personalized search agent for user-context retrieval, based on SQL and semantic search.
 
 Publications
 ======
