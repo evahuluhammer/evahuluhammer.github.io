@@ -9,7 +9,7 @@ redirect_from:
 
 I am an Applied Scientist II at Amazon Store Foundational AI, where I build large language models for shopping agents, search, and recommendation. My research centers on reinforcement learning and policy optimization for large language models, and on stochastic and zeroth-order optimization. I received my Ph.D. in Applied Mathematics ([GGAM](http://appliedmath.ucdavis.edu/)) from UC Davis in March 2022.
 
-[Google Scholar](https://scholar.google.com/citations?hl=en&user=40szSMwAAAAJ) · [OpenReview](https://openreview.net/profile?id=~Zhongruo_Wang2) · [LinkedIn](https://www.linkedin.com/in/zhongruo-wang-a24a5078/)
+[Google Scholar](https://scholar.google.com/citations?hl=en&user=40szSMwAAAAJ)
 
 Experience
 ======
