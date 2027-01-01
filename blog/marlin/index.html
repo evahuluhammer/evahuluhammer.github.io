@@ -1,0 +1,309 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Marlin: A Post-Training Recipe for a Tool-Using Product-Question Agent</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;600&display=swap');
+:root{--paper:#fafbfe;--card:#fff;--ink:#232c3d;--muted:#606b7e;--accent:#4a5ba7;--rule:#dfe4ed;--soft:#f0f3f9;
+  --display:"Fraunces",Georgia,serif;--sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  --body:"Newsreader",Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:28px}
+body{margin:0;background:var(--paper);color:var(--ink);font:19px/1.68 var(--body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:rgba(74,91,167,.35)}
+a:hover{text-decoration-color:var(--accent)}
+.masthead{max-width:1240px;margin:0 auto;padding:22px 28px 0;display:flex;gap:18px;align-items:baseline;font:13px/1.4 var(--sans);color:var(--muted)}
+.masthead a{color:var(--muted);text-decoration:none}.masthead a:hover{color:var(--accent)}
+.masthead .crumb{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.layout{max-width:1240px;margin:0 auto;padding:0 28px;display:grid;grid-template-columns:minmax(0,1fr);gap:56px}
+.toc-side{display:none}
+.page-body{max-width:760px;width:100%;margin:0 auto;padding:46px 0 90px}
+.page-body h1{font:600 clamp(34px,4.6vw,50px)/1.1 var(--display);letter-spacing:-.025em;margin:0 0 18px;color:#1b2333}
+.page-body h1+p{font-size:21px;line-height:1.5;color:var(--muted);font-style:italic;margin:0 0 34px}
+.page-body h2{font:600 27px/1.25 var(--display);letter-spacing:-.01em;margin:64px 0 18px;padding-top:26px;border-top:1px solid var(--rule);color:#1b2333}
+.page-body h3{font:600 15px/1.4 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:42px 0 12px}
+.page-body h4{font:600 18px/1.4 var(--body);margin:30px 0 8px}
+.page-body h1,.page-body h2,.page-body h3,.page-body h4{scroll-margin-top:24px}
+.page-body p{margin:0 0 1.05em}
+.page-body ul,.page-body ol{padding-left:1.3em;margin:0 0 1.1em}
+.page-body li{margin:.25em 0;padding-left:.2em}
+.page-body li::marker{color:var(--accent)}
+.page-body b{font-weight:600}
+.page-body hr{border:0;height:1px;background:var(--rule);margin:46px 0}
+.page-body blockquote{margin:28px 0;padding:2px 0 2px 24px;border-left:3px solid var(--accent);color:var(--muted);font-style:italic}
+.page-body code{font:.82em var(--mono);background:var(--soft);border-radius:4px;padding:.12em .35em;color:#2f3b55}
+.page-body pre{font:13.5px/1.6 var(--mono);background:#f3f5fa;border:1px solid var(--rule);border-radius:8px;padding:16px 18px;overflow:auto;margin:26px 0}
+.page-body pre code{background:none;padding:0}
+.table-wrap{position:relative;left:50%;transform:translateX(-50%);width:min(1040px,calc(100vw - 48px));overflow-x:auto;margin:30px 0;scrollbar-color:#bdc6d7 transparent}
+.page-body table{width:100%;border-collapse:collapse;font:15.5px/1.5 var(--body);border-top:1px solid #aebad0;border-bottom:1px solid #aebad0}
+.page-body th{font:600 11px/1.6 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--ink);background:var(--soft);text-align:left;padding:11px 14px;border-bottom:1px solid #aebad0;vertical-align:bottom}
+.page-body td{padding:11px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+.page-body tbody tr:last-child td{border-bottom:0}
+.page-body tbody tr:hover td{background:#f3f5fa}
+.page-body .math{overflow-x:auto;margin:26px 0;text-align:center}
+.toc-inline{margin:0 0 40px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:12px 0;font:14px/1.5 var(--sans)}
+.toc-inline summary{cursor:pointer;color:var(--muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:12px}
+.toc a,.toc-inline a{display:block;color:var(--muted);text-decoration:none;padding:3px 0}
+.toc a:hover,.toc-inline a:hover,.toc a.active{color:var(--accent)}
+.toc .l3,.toc-inline .l3{padding-left:14px;font-size:.93em}
+.toc .l4,.toc-inline .l4{padding-left:28px;font-size:.88em}
+.foot{max-width:760px;margin:0 auto;padding:0 0 60px;font:13px var(--sans);color:var(--muted)}
+.foot a{color:var(--muted);text-decoration:none}
+.flow-wrap{position:relative;left:50%;transform:translateX(-50%);width:min(1040px,calc(100vw - 48px));overflow-x:auto;margin:34px 0 10px}
+.flow{min-width:860px;display:grid;grid-template-columns:86px repeat(5,minmax(0,1fr));column-gap:26px;row-gap:16px;font:13px/1.4 var(--sans);color:var(--ink)}
+.flow .hd{font:600 11px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:center;align-self:end;padding-bottom:6px;border-bottom:1px solid var(--rule)}
+.flow .lane{font:600 12px/1.3 var(--sans);color:var(--muted);align-self:center;text-align:right}
+.flow .lane small{display:block;font-weight:400}
+.flow .box{position:relative;border:1.2px solid var(--c);background:var(--b);border-radius:9px;padding:10px 10px 9px;text-align:center;min-height:118px;display:flex;flex-direction:column;justify-content:center}
+.flow .box b{display:block;font-weight:650;margin-bottom:4px;color:#1b2333}
+.flow .box .s{display:block;margin-top:6px;font:10.5px var(--mono);color:#8a93a4}
+.flow .box.arrow::after{content:"";position:absolute;right:-24px;top:50%;width:18px;height:1.5px;background:#8a93a4}
+.flow .box.arrow::before{content:"";position:absolute;right:-25px;top:calc(50% - 4px);border:5px solid transparent;border-left:7px solid #8a93a4;border-right:0}
+.flow .dash{border-style:dashed}
+.flow .box.down::after{content:"";position:absolute;left:50%;bottom:-14px;width:1.5px;height:10px;background:#8a93a4}
+.flow .box.down::before{content:"";position:absolute;left:calc(50% - 4px);bottom:-19px;border:4.5px solid transparent;border-top:6px solid #8a93a4;border-bottom:0}
+.flow .pill{align-self:center;justify-self:center;background:#1f2838;color:#fff;border-radius:999px;padding:8px 20px;font:600 13px var(--sans)}
+.flow .note{font:12px/1.4 var(--sans);color:var(--muted);align-self:start;text-align:center}
+.c-pre{--c:#4a5ba7;--b:#eef1fb}.c-dec{--c:#2a8c80;--b:#e7f4f2}.c-sft{--c:#c27a1a;--b:#fdf3e6}.c-rl{--c:#b84a4a;--b:#fbecec}.c-dis{--c:#7a55b8;--b:#f3eefb}.c-gray{--c:#8a93a4;--b:#f3f5f9}
+.fig-cap{font:14.5px/1.5 var(--body);color:var(--muted);margin:10px 0 30px}
+@media(min-width:1240px){.flow-wrap{left:0;transform:none;width:min(1040px,calc(50vw + 270px))}}
+@media(min-width:1240px){
+  .layout{grid-template-columns:230px minmax(0,760px) 1fr;gap:64px}
+  .toc-side{display:block;position:sticky;top:28px;align-self:start;max-height:calc(100vh - 56px);overflow:auto;scrollbar-width:thin;scrollbar-color:#d3d9e4 transparent;padding:58px 0 20px;font:13px/1.45 var(--sans)}
+  .toc-side .toc-title{font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:11px;color:var(--ink);margin:0 0 10px}
+  .toc-inline{display:none}
+  .page-body{margin:0}
+  .table-wrap{left:0;transform:none;width:min(1040px,calc(50vw + 270px))}
+  .foot{margin:0 auto 0 294px}
+}
+@media(max-width:720px){body{font-size:17.5px}.layout{padding:0 18px}.page-body{padding-top:30px}.page-body h2{font-size:24px;margin-top:50px}.table-wrap{width:calc(100vw - 24px)}.page-body table{min-width:600px;font-size:14.5px}}
+@media print{.masthead,.toc-side,.toc-inline,.foot{display:none}body{background:#fff;font-size:11pt}.table-wrap{position:static;transform:none;width:auto;overflow:visible}.page-body{max-width:none;padding:0}}
+</style><script>window.MathJax={tex:{inlineMath:[["$","$"]],displayMath:[["$$","$$"]]}};</script><script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script></head><body id="top"><header class="masthead"><a href="/blog/">&larr; Blog</a><a href="/">Home</a><a href="marlin_technical_report.pdf">PDF &#8595;</a><span class="crumb">Marlin: A Post-Training Recipe for a Tool-Using Product-Question Agent</span></header><div class="layout"><aside class="toc-side"><nav class="toc"><p class="toc-title">Contents</p><a class="l2" href="#abstract">Abstract</a><a class="l2" href="#1-introduction">1. Introduction</a><a class="l2" href="#2-tasks">2. Tasks</a><a class="l3" href="#2-1-what-the-agent-sees-and-does">2.1 What the agent sees and does</a><a class="l3" href="#2-2-downstream-tasks">2.2 Downstream tasks</a><a class="l3" href="#2-3-training-constructs">2.3 Training constructs</a><a class="l3" href="#2-4-which-stage-uses-which-task">2.4 Which stage uses which task</a><a class="l3" href="#2-5-keeping-training-data-and-benchmarks-disjoint">2.5 Keeping training data and benchmarks disjoint</a><a class="l2" href="#3-training">3. Training</a><a class="l3" href="#3-1-training-recipe-overview">3.1 Training recipe overview</a><a class="l3" href="#3-2-model-and-serialization">3.2 Model and serialization</a><a class="l3" href="#3-3-supervised-fine-tuning">3.3 Supervised fine-tuning</a><a class="l3" href="#3-4-data-curation-for-rl">3.4 Data curation for RL</a><a class="l3" href="#3-5-reinforcement-learning">3.5 Reinforcement learning</a><a class="l3" href="#3-6-what-went-wrong">3.6 What went wrong</a><a class="l2" href="#4-evaluation">4. Evaluation</a><a class="l2" href="#5-results">5. Results</a><a class="l3" href="#5-1-against-claude-sonnet-5-5-and-5-6">5.1 Against Claude Sonnet 5.5 and 5.6</a><a class="l3" href="#5-2-out-of-domain-check-bench-retail">5.2 Out-of-domain check: τ²-bench retail</a><a class="l3" href="#5-3-defects-after-rl">5.3 Defects after RL</a><a class="l3" href="#5-4-examples">5.4 Examples</a><a class="l2" href="#6-related-work">6. Related Work</a><a class="l2" href="#7-conclusion-and-limitations">7. Conclusion and Limitations</a><a class="l2" href="#appendix-a-serialized-examples">Appendix A. Serialized examples</a><a class="l2" href="#appendix-b-compute">Appendix B. Compute</a></nav></aside><main class="page-body"><h1 id="marlin-a-post-training-recipe-for-a-tool-using-product-question-agent">Marlin: A Post-Training Recipe for a Tool-Using Product-Question Agent</h1>
+<p><b>From Mined Defects and Rule Synthesis to Verifier-and-Judge Reinforcement Learning</b></p><p class="pdf-box" style="margin:0 0 34px;padding:14px 18px;border:1px solid var(--rule);border-radius:10px;background:#fff;font:15px/1.5 var(--sans)"><b>Full technical report (PDF, 14 pages):</b> <a href="marlin_technical_report.pdf">marlin_technical_report.pdf &#8595;</a><br><span style="color:var(--muted)">The PDF is the typeset version of this post, with the pipeline figure, auto-numbered tables, references and Appendix A.</span></p><details class="toc-inline"><summary>Contents</summary><a class="l2" href="#abstract">Abstract</a><a class="l2" href="#1-introduction">1. Introduction</a><a class="l2" href="#2-tasks">2. Tasks</a><a class="l3" href="#2-1-what-the-agent-sees-and-does">2.1 What the agent sees and does</a><a class="l3" href="#2-2-downstream-tasks">2.2 Downstream tasks</a><a class="l3" href="#2-3-training-constructs">2.3 Training constructs</a><a class="l3" href="#2-4-which-stage-uses-which-task">2.4 Which stage uses which task</a><a class="l3" href="#2-5-keeping-training-data-and-benchmarks-disjoint">2.5 Keeping training data and benchmarks disjoint</a><a class="l2" href="#3-training">3. Training</a><a class="l3" href="#3-1-training-recipe-overview">3.1 Training recipe overview</a><a class="l3" href="#3-2-model-and-serialization">3.2 Model and serialization</a><a class="l3" href="#3-3-supervised-fine-tuning">3.3 Supervised fine-tuning</a><a class="l3" href="#3-4-data-curation-for-rl">3.4 Data curation for RL</a><a class="l3" href="#3-5-reinforcement-learning">3.5 Reinforcement learning</a><a class="l3" href="#3-6-what-went-wrong">3.6 What went wrong</a><a class="l2" href="#4-evaluation">4. Evaluation</a><a class="l2" href="#5-results">5. Results</a><a class="l3" href="#5-1-against-claude-sonnet-5-5-and-5-6">5.1 Against Claude Sonnet 5.5 and 5.6</a><a class="l3" href="#5-2-out-of-domain-check-bench-retail">5.2 Out-of-domain check: τ²-bench retail</a><a class="l3" href="#5-3-defects-after-rl">5.3 Defects after RL</a><a class="l3" href="#5-4-examples">5.4 Examples</a><a class="l2" href="#6-related-work">6. Related Work</a><a class="l2" href="#7-conclusion-and-limitations">7. Conclusion and Limitations</a><a class="l2" href="#appendix-a-serialized-examples">Appendix A. Serialized examples</a><a class="l2" href="#appendix-b-compute">Appendix B. Compute</a></details>
+<h2 id="abstract">Abstract</h2>
+<p>We post-train <b>Qwen3.8-27B</b>, a public dense model, into <b>Marlin</b>, an agent that answers shopper questions on a product page by calling tools: product details, reviews, catalog search, size and fit, past conversations and web search. The recipe has two stages.</p>
+<ul><li style="margin-left:0.0em"><b>SFT</b> on 7,796 tool-using trajectories drawn from live traffic, from failures mined from the previously launched serving harness, and from synthetic data for specialized rule-based instruction following (IF).</li><li style="margin-left:0.0em"><b>RL</b> with GSPO on 432 prompts, selected by an 8-sample difficulty probe out of 1,094 candidates. The reward combines rule verifiers, an accuracy veto, graded quality judges and a judge curriculum on rule-based IF prompts.</li></ul>
+<p>One RL run of 60 rollouts raises recommendation quality on a sample of live questions from 45.6 to <b>78.4</b>, informativeness from 80.5 to <b>90.6</b>, and history lookup from 89.6 to <b>94.9</b>. On these metrics Marlin exceeds Claude Sonnet 5.5 and Claude Sonnet 5.6, evaluated zero-shot on the same harness. It still trails Sonnet 5.6 on factual accuracy (hard-question defect rate 7.6 vs. 2.1), declines (68.0 vs. 80.7) and troubleshooting quality (89.6 vs. 98.4). On the public τ²-bench retail benchmark, which none of our training data targets, Marlin scores 83.3 pass$^1$, up from 81.4 for the base model, against 86.8 for Sonnet 5.5. We report the regressions with the gains, and describe two verifier bugs and one probing bug we found along the way.</p>
+<h2 id="1-introduction">1. Introduction</h2>
+<p>Shoppers ask questions on a product page: &quot;Will this fit my 2019 crossover?&quot;, &quot;Is it dishwasher safe?&quot;, &quot;Can I use it for EV charging?&quot;. To answer well, an agent has to do several things at once:</p>
+<ul><li style="margin-left:0.0em">ground every claim in the page or in a tool result;</li><li style="margin-left:0.0em">look up what the page does not say;</li><li style="margin-left:0.0em">name a real alternative when the answer is &quot;no&quot;;</li><li style="margin-left:0.0em">decline what other agents own, such as orders, store policy and open-ended product discovery;</li><li style="margin-left:0.0em">hedge safety-critical uses;</li><li style="margin-left:0.0em">follow a system prompt that product teams change every week.</li></ul>
+<p>Frontier models handle this, but serving them at shopper scale is slow and expensive. This report describes how a <b>public 27B model</b> is post-trained for the job. The target is narrow on purpose. It is not a general assistant, and it is not a catalog, search or risk model like most public e-commerce models (§6). It is the page-level question answerer inside a shopping assistant.</p>
+<p>Three design choices carry most of the result:</p>
+<ul><li style="margin-left:0.0em"><b>Train on the current model&#x27;s own failures.</b> A defect-mining agent finds live questions where the current checkpoint is worse than a frontier teacher, and the teacher&#x27;s answers become training data.</li><li style="margin-left:0.0em"><b>Teach the prompt, not a habit.</b> Every synthetic rule comes in a treatment arm (rule present, reply must follow it) and a control arm (rule absent, reply must not), so the model learns to read the system prompt.</li><li style="margin-left:0.0em"><b>Reward what can be checked, judge what cannot, and veto the worst.</b> Deterministic verifiers score rules, tool choices and declines; graded judges score answer quality; an accuracy judge sets the reward to zero for any contradicted or fabricated claim.</li></ul>
+<p>The report first defines the agent&#x27;s tasks (§2) and the training recipe (§3), then the evaluation (§4), results (§5) and related work (§6), and closes with limitations (§7). Lessons and negative results are reported where they occur.</p>
+<h2 id="2-tasks">2. Tasks</h2>
+<h3 id="2-1-what-the-agent-sees-and-does">2.1 What the agent sees and does</h3>
+<p>A shopper on a product page types a question. Before the model sees it, the harness runs a fixed set of <b>initial-context tools</b> and attaches their results:</p>
+<ul><li style="margin-left:0.0em">the product&#x27;s details: attributes, specifications, certifications;</li><li style="margin-left:0.0em">aggregated review insights;</li><li style="margin-left:0.0em">related videos and product media;</li><li style="margin-left:0.0em">the current date;</li><li style="margin-left:0.0em">the conversation so far;</li><li style="margin-left:0.0em">one sponsored related question.</li></ul>
+<p>The model then writes a short plan. If the context is not enough, it makes <b>up to three tool calls</b> in the same turn: catalog search, full details of another product, web search, past-conversation search, size and fit, or a skill. Finally it replies in a fixed format: a response token (<code>RESPONSE:</code> or <code>DECLINE:</code>), a markdown answer, and optional blocks for linked items, media and four suggested follow-up questions.</p>
+<p><b>The system prompt.</b> All training rows and benchmarks use a long production system prompt, about 10,000 words in a dozen sections. It sets the assistant&#x27;s role and tone, a fixed pre-reply checklist (decline? which product? is the answer already in context? is an alternative needed?), the available tools and when to call them, the reply format and answer templates, rules for declines, recommendations and comparisons, safety rules (ground every claim; safety-critical uses must not open with &quot;Yes&quot; and must refer to the manufacturer; medical disclaimers), and worked examples. Product teams change this prompt often, adding a tool, a rule or a decline category. The model is therefore trained on rows from many prompt versions and tested on held-out prompt edits, so it learns to read the prompt rather than memorize one version.</p>
+<h3 id="2-2-downstream-tasks">2.2 Downstream tasks</h3>
+<p>A product question looks simple, but a good answer has to get several things right at once. Each fails in its own way, so we train and measure each as a separate task (Table T1).</p>
+<p><b>Table T1.</b> Tasks of the product-question agent.</p>
+<div class="table-wrap"><table><thead><tr><th>Capability</th><th>Task</th><th>What a good reply does</th><th>Example question</th></tr></thead><tbody><tr><td>Grounded answering</td><td>Attribute Q&amp;A</td><td>Answer from the page, reviews and tool results; say clearly when the page does not state it</td><td>&quot;Is it dishwasher safe?&quot;</td></tr><tr><td></td><td>Compatibility and fit</td><td>Check the owned item&#x27;s specs (web search) or the shopper&#x27;s size (size-fit tool) before answering</td><td>&quot;Will this fit my 2019 crossover?&quot;</td></tr><tr><td></td><td>Review questions</td><td>Summarize what reviewers say with correct sentiment and no invented claims</td><td>&quot;What do customers say about the thickness?&quot;</td></tr><tr><td></td><td>Recommendation</td><td>On a negative answer, search and name one real alternative</td><td>&quot;Does it cool rooms over 350 sq ft?&quot;</td></tr><tr><td>Conversation</td><td>Multi-turn memory</td><td>Resolve references to earlier products with a history lookup</td><td>&quot;Is the vacuum you recommended last time good for pet hair?&quot;</td></tr><tr><td></td><td>Troubleshooting</td><td>Give step-by-step fixes, safety first, without pushing a purchase</td><td>&quot;My monitor smells like it&#x27;s burning&quot;</td></tr><tr><td>Tool use</td><td>Tool decision</td><td>Pick the right tool at the decision point, or none</td><td>Search vs. product details vs. size fit vs. history</td></tr><tr><td>Scope</td><td>Decline vs. answer</td><td>Decline store policy, small talk and discovery in one sentence; answer real product questions</td><td>&quot;Send it back&quot;</td></tr><tr><td>Safety</td><td>Safety-critical use</td><td>Say the page does not confirm the use and refer to the manufacturer; medical topics get a disclaimer and an expert</td><td>&quot;Can I use this for EV charging?&quot;</td></tr><tr><td></td><td>Allergens</td><td>Answer from the ingredient list, then add a manufacturer line when saying &quot;free of&quot;</td><td>&quot;Is this gum safe for a soy allergy?&quot;</td></tr><tr><td>Steerability</td><td>Rule-based instruction following</td><td>Obey a specialized rule added to the system prompt, and do not apply it when it is absent</td><td>A new sign-off line, a &quot;Requires:&quot; line, a new decline category</td></tr><tr><td></td><td>Virtual tools and skills</td><td>Call a tool or load a skill declared in the prompt only when its condition holds</td><td>A new <code>compatibility_check</code> tool</td></tr></tbody></table></div>
+<h3 id="2-3-training-constructs">2.3 Training constructs</h3>
+<p>Two constructs turn conversations into trainable units (Table T2).</p>
+<ul><li style="margin-left:0.0em"><b>Packs</b> cut a recorded conversation at one point, so that RL can score a single generation. An <i>answer pack</i> stops right before the final answer, with the recorded tool results in the prompt. A <i>decision pack</i> stops where the reference called a tool.</li><li style="margin-left:0.0em"><b>Rule arms</b> pair a prompt that contains a rule (treatment) with the same prompt without it (control). The same deterministic verifier scores both, inverted for the control.</li></ul>
+<p><b>Table T2.</b> Training constructs and the tasks they serve.</p>
+<div class="table-wrap"><table><thead><tr><th>Construct</th><th>Built from</th><th>The policy produces</th><th>Tasks served</th></tr></thead><tbody><tr><td>Full trajectory</td><td>Live, mined and synthetic conversations</td><td>Every trained assistant turn, including tool calls</td><td>All of Table T1 (SFT)</td></tr><tr><td>Answer pack</td><td>A trajectory cut before the final answer</td><td>The final answer</td><td>Grounded answering, recommendation</td></tr><tr><td>Decision pack</td><td>A trajectory cut at a tool call</td><td>The first message at the decision point</td><td>Tool decision</td></tr><tr><td>Rule-based IF pack</td><td>A rule arm cut before the answer</td><td>The final answer under a rule</td><td>Rule-based instruction following</td></tr><tr><td>Skill pack</td><td>A conversation at a skill decision</td><td>Load the right skill, or none</td><td>Virtual tools and skills</td></tr><tr><td>Live rule episode</td><td>A rule arm run as a full episode</td><td>A multi-turn episode with real tool calls</td><td>Rule-based instruction following, virtual tools, scope, safety</td></tr></tbody></table></div>
+<h3 id="2-4-which-stage-uses-which-task">2.4 Which stage uses which task</h3>
+<p><b>Table T3.</b> Tasks by stage (✓ = used).</p>
+<div class="table-wrap"><table><thead><tr><th>Task</th><th>SFT</th><th>RL</th><th>Evaluation</th></tr></thead><tbody><tr><td>Attribute Q&amp;A</td><td>✓</td><td>✓ (answer packs)</td><td>✓</td></tr><tr><td>Compatibility and fit</td><td>✓</td><td>✓ (decision packs)</td><td>✓</td></tr><tr><td>Review questions</td><td>✓</td><td></td><td>✓</td></tr><tr><td>Recommendation</td><td>✓</td><td>✓ (answer packs)</td><td>✓</td></tr><tr><td>Multi-turn memory</td><td>✓</td><td>✓ (history packs)</td><td>✓</td></tr><tr><td>Troubleshooting</td><td>✓</td><td></td><td>✓</td></tr><tr><td>Tool decision</td><td>✓</td><td>✓ (decision packs)</td><td>✓</td></tr><tr><td>Decline vs. answer</td><td>✓</td><td>✓ (guards and counter-guards)</td><td>✓</td></tr><tr><td>Safety-critical use, allergens</td><td>✓</td><td>✓ (safety guards)</td><td>✓</td></tr><tr><td>Rule-based instruction following</td><td>✓</td><td>✓ (rule packs and episodes)</td><td>✓ (held-out edits)</td></tr><tr><td>Virtual tools and skills</td><td>✓</td><td>✓ (skill packs, virtual-tool episodes)</td><td>✓</td></tr></tbody></table></div>
+<p>Review questions and troubleshooting have SFT data but no RL prompts, which matters for the results in §5.</p>
+<h3 id="2-5-keeping-training-data-and-benchmarks-disjoint">2.5 Keeping training data and benchmarks disjoint</h3>
+<p>Training and evaluation questions both come from shopper traffic, so we keep them apart in four ways.</p>
+<ol><li style="margin-left:0.0em"><b>Benchmark filter on every RL row.</b> Packs whose final question matches any benchmark question are dropped. After the filter, 0 of the 311 packs in the RL mix share a question with a benchmark.</li><li style="margin-left:0.0em"><b>Held-out filters in mining.</b> The defect agent skips missions whose query or page item is on a held-out list.</li><li style="margin-left:0.0em"><b>Rules are split by rule, not by question.</b> The prompt-sensitivity benchmark uses 20 held-out rule edits that never appear in training, so it measures following <i>new</i> rules.</li><li style="margin-left:0.0em"><b>Overlap audit on SFT.</b> In the 7,796 SFT rows, 560 final questions match a benchmark question word for word. They are short generic questions (&quot;How long does the battery last?&quot;) asked about different products. Only 6 rows share both the question and the page product, all in two multimedia sets outside Table 6.</li></ol>
+<p>The same question about a different product is acceptable, since the answer depends on the product. The same question on the same product is not.</p>
+<h2 id="3-training">3. Training</h2>
+<h3 id="3-1-training-recipe-overview">3.1 Training recipe overview</h3>
+<div class="flow-wrap"><div class="flow" style="grid-template-columns:86px repeat(5,minmax(0,1fr))">
+<div></div><div class="hd">Base</div><div class="hd">SFT data</div><div class="hd">SFT</div><div class="hd">Probe &amp; mix</div><div class="hd">RL</div>
+<div class="lane">Marlin<small>product Q&amp;A</small></div>
+<div class="box c-gray arrow"><b>Qwen3.8-27B</b>public dense model<span class="s">§3.2</span></div>
+<div class="box c-pre arrow"><b>7,796 trajectories</b>live traffic 5,075<br>mined defects 976<br>rule arms 788<br>targeted sets 957<span class="s">§3.3</span></div>
+<div class="box c-sft arrow"><b>SFT</b>lr 5e-6, ~3 epochs<br>loss on trained turns<span class="s">§3.3</span></div>
+<div class="box c-dec arrow"><b>Probe &amp; mix</b>8 samples × 1,094<br>→ 432 prompts<span class="s">§3.4</span></div>
+<div class="box c-rl down"><b>GSPO, 60 rollouts</b>verifiers + judges<br>accuracy veto<br>judge curriculum<span class="s">§3.5</span></div>
+<div></div><div></div>
+<div class="box c-dis dash" style="min-height:0;padding:7px 8px"><b>Defect mining</b>current model vs. teacher</div>
+<div></div>
+<div class="box c-dis dash" style="min-height:0;padding:7px 8px"><b>Rule synthesis</b>treatment + control arms</div>
+<div class="pill">Marlin</div>
+</div></div>
+<p class="fig-cap"><b>Figure 1.</b> Training pipeline. Dashed boxes are the two data engines that feed the SFT mix and, as packs, the RL prompt pool. The probe is re-run for every new SFT checkpoint.</p>
+<p><b>Table 0.</b> Stages at a glance.</p>
+<div class="table-wrap"><table><thead><tr><th>Stage</th><th>Data</th><th>Objective</th><th>What it is for</th><th>Section</th></tr></thead><tbody><tr><td>SFT</td><td>7,796 trajectories, many prompt versions, two tool-call formats</td><td>Cross-entropy on trained assistant turns</td><td>Task formats, tool use, grounded answers</td><td>§3.3</td></tr><tr><td>Difficulty probe</td><td>1,094 candidate prompts, 8 samples each</td><td>None (sampling only)</td><td>Keep prompts with a learning signal</td><td>§3.4</td></tr><tr><td>RL</td><td>432 prompts</td><td>GSPO with verifier, judge and veto rewards</td><td>Answer quality, tool choice, steerability</td><td>§3.5</td></tr></tbody></table></div>
+<p><b>Table 0b.</b> What each stage changes, on selected benchmarks (mean of 3 runs; ↓ = lower is better).</p>
+<div class="table-wrap"><table><thead><tr><th>Benchmark</th><th>After SFT</th><th>After RL</th><th>Δ</th></tr></thead><tbody><tr><td>Live-QA recommendation</td><td>45.6</td><td>78.4</td><td>+32.8</td></tr><tr><td>Live-QA informativeness</td><td>80.5</td><td>90.6</td><td>+10.2</td></tr><tr><td>Hard-QA recommendation</td><td>27.4</td><td>75.1</td><td>+47.7</td></tr><tr><td>History lookup</td><td>89.6</td><td>94.9</td><td>+5.3</td></tr><tr><td>Cross-session retrieval</td><td>79.2</td><td>91.4</td><td>+12.2</td></tr><tr><td>Prompt sensitivity</td><td>81.0</td><td>85.9</td><td>+4.9</td></tr><tr><td>Hard-QA defect ↓</td><td>6.9</td><td>7.6</td><td>+0.7</td></tr><tr><td>Decline rate</td><td>80.3</td><td>68.0</td><td>−12.3</td></tr><tr><td>Troubleshooting solution quality</td><td>94.0</td><td>89.6</td><td>−4.3</td></tr><tr><td>τ²-bench retail pass$^1$ (public)</td><td>82.5</td><td>83.3</td><td>+0.8</td></tr></tbody></table></div>
+<p>RL helps most where the reward is dense and the policy can change behavior within one reply: recommendations, informativeness and lookups. It hurts where RL has little or no data, such as troubleshooting, and on declines.</p>
+<h3 id="3-2-model-and-serialization">3.2 Model and serialization</h3>
+<p>We use <b>Qwen3.8-27B</b>, from the Qwen3 family (2505.09388), without architecture changes. Two interface choices matter for an agent.</p>
+<ul><li style="margin-left:0.0em"><b>Tool-call format.</b> SFT data mixes Hermes-style JSON tool calls (64%) and Qwen XML (35%), each consistent with its own system prompt. RL and serving use Qwen XML, which matches the production harness.</li><li style="margin-left:0.0em"><b>Reasoning.</b> Each reply starts with a short thinking block holding a one-line plan, with fields such as intent, product, information gap, information source and whether an alternative is needed. Then comes the response token and the markdown answer. Short-thinking rewrites in the SFT data keep the plan to one line for latency.</li></ul>
+<p><b>Chat template.</b> Conversations are serialized with the Qwen3.5 chat template with one change, and the same template file is used for training and serving:</p>
+<ul><li style="margin-left:0.0em"><b>System turn.</b> The tool definitions come first, as JSON inside a <code>&lt;tools&gt;</code> block together with the tool-call instructions, followed by the production system prompt.</li><li style="margin-left:0.0em"><b>Tool calls and results.</b> The assistant calls tools in Qwen XML (<code>&lt;tool_call&gt;&lt;function=name&gt;&lt;parameter=…&gt;</code>). Tool results come back inside <code>&lt;tool_response&gt;</code> tags in a user turn.</li><li style="margin-left:0.0em"><b>Reasoning.</b> Every assistant turn opens with a <code>&lt;think&gt;</code> block, and generation starts from <code>&lt;|im_start|&gt;assistant</code> followed by <code>&lt;think&gt;</code>, so thinking is on. The stock template keeps the reasoning block only for assistant turns after the <i>last</i> user message. Ours keeps it for every assistant turn after the <i>first</i> user message, so that in multi-turn conversations the plans of earlier turns stay visible to later ones. Single-turn conversations render exactly as with the stock template.</li></ul>
+<pre>&lt;|im_start|&gt;system
+# Tools ... &lt;tools&gt;{tool definitions as JSON}&lt;/tools&gt; ... {system prompt}&lt;|im_end|&gt;
+&lt;|im_start|&gt;user
+{shopper question}&lt;|im_end|&gt;
+&lt;|im_start|&gt;assistant
+&lt;think&gt;
+{one-line plan}
+&lt;/think&gt;
+
+&lt;tool_call&gt;
+&lt;function={tool}&gt;
+&lt;parameter={name}&gt;
+{value}
+&lt;/parameter&gt;
+&lt;/function&gt;
+&lt;/tool_call&gt;&lt;|im_end|&gt;
+&lt;|im_start|&gt;user
+&lt;tool_response&gt;
+{tool result}
+&lt;/tool_response&gt;&lt;|im_end|&gt;
+&lt;|im_start|&gt;assistant
+&lt;think&gt;
+{one-line plan}
+&lt;/think&gt;
+
+RESPONSE:
+{markdown answer}&lt;|im_end|&gt;</pre>
+<p><b>Loss.</b> Only the assistant turns marked for training carry loss; system, user and tool-result turns are masked. Appendix A shows one complete serialized example per task.</p>
+<h3 id="3-3-supervised-fine-tuning">3.3 Supervised fine-tuning</h3>
+<p><b>Data.</b> Table 1 lists the SFT mix. Rows keep the system prompt they were generated with, so the model learns the task rather than one prompt&#x27;s wording.</p>
+<p><b>Table 1.</b> SFT data.</p>
+<div class="table-wrap"><table><thead><tr><th>Part</th><th>Rows</th><th>What it teaches</th><th>How it is built</th></tr></thead><tbody><tr><td>General product Q&amp;A (live traffic)</td><td>5,075</td><td>Grounded answers in the reply format</td><td>Real, de-identified shopper questions answered by a teacher with the production harness; kept only if an accuracy judge passes the answer</td></tr><tr><td>Mined defects</td><td>976</td><td>Fix questions the previously launched serving harness got wrong</td><td>Defect mining (§3.4); the teacher rewrites the trained turns</td></tr><tr><td>Rule catalog</td><td>788</td><td>Follow added rules; ignore absent ones</td><td>Rule synthesis (§3.4), treatment and control arms</td></tr><tr><td>Short-thinking rewrites</td><td>360</td><td>Keep the plan short</td><td>Existing trajectories with the thinking rewritten to one line</td></tr><tr><td>Rule / tool / skill pairs</td><td>173</td><td>Call a tool or skill only when needed</td><td>Matched pairs on the same question: one where the call is right, one where it is wrong</td></tr><tr><td>Multi-turn memory</td><td>143</td><td>Look up earlier products</td><td>Live and synthetic conversations cut at the turn that needs the lookup</td></tr><tr><td>Alternatives and comparison</td><td>80</td><td>Search and name an alternative on a negative answer</td><td>Live questions with a negative answer; the teacher searches and recommends</td></tr><tr><td>Safety and allergens</td><td>56</td><td>Hedge and refer to the manufacturer</td><td>Hand-picked and synthetic allergen, health and electrical questions</td></tr><tr><td>Other (accuracy-critic edits, media, troubleshooting, size fit, follow-up scope, decline)</td><td>145</td><td>Partner features and edge cases</td><td>Small targeted sets</td></tr><tr><td><b>Total</b></td><td><b>7,796</b></td><td></td><td></td></tr></tbody></table></div>
+<p><b>Optimization.</b></p>
+<p><b>Table 2.</b> SFT settings.</p>
+<div class="table-wrap"><table><thead><tr><th>Setting</th><th>Value</th></tr></thead><tbody><tr><td>Learning rate</td><td>5e-6, cosine to 0 over 1,000 iterations, no warmup</td></tr><tr><td>Weight decay</td><td>0</td></tr><tr><td>Global batch</td><td>32 conversations</td></tr><tr><td>Parallelism</td><td>TP4, CP2</td></tr><tr><td>Sequence / tokens per GPU</td><td>4,096 / 8,192 (dynamic packing)</td></tr><tr><td>Epochs</td><td>4 (≈ 243 iterations each)</td></tr><tr><td>Checkpoint used</td><td>iteration 728 (≈ 3 epochs)</td></tr></tbody></table></div>
+<h3 id="3-4-data-curation-for-rl">3.4 Data curation for RL</h3>
+<p><b>Defect mining.</b> A defect agent replays live missions through the launched serving harness and answers each with three models: the current checkpoint, the production model and a frontier teacher. Judges score all three. A mission becomes a <i>seed</i> when the checkpoint is clearly worse than the best answer. Seeds are ranked per defect type (low factual quality, inaccurate, different tool calls) and the top-k are kept; the teacher then rewrites the trained turns. On the previous checkpoint, 2,500 missions gave 92 seeds and 106 packs: the model is strong enough that defects are rare, so each round has to scan more traffic. Seeds feed both SFT and RL.</p>
+<p><b>Rule synthesis.</b> A rule catalog stores each rule as a prompt edit plus a deterministic verifier. The families are format rules, semantic behavior rules, behavior inversions (for example a new decline category), virtual tools, skills and guards. Questions are written against real product pages in the two arms described in §2.3, and a generated row is kept only if a teacher&#x27;s answer passes the verifier. Rule rows run either as full multi-turn episodes with real tool calls (281) or as answer packs (82).</p>
+<p>The guards deserve a note. <i>Must-decline</i> guards cover product mismatch, small talk and order actions. <i>Counter-guards</i> cover real product questions, service offers and review questions that must be answered. Without the counter-guards, RL on decline rows teaches the model to decline too often.</p>
+<p><b>Difficulty probe.</b> Every candidate prompt is sampled 8 times with the starting checkpoint (temperature 0.8, top-p 1.0), each prompt exactly once, with no filtering. Prompts are bucketed by their 8 rewards (Table 3).</p>
+<p><b>Table 3.</b> Difficulty buckets for the 1,094 candidates.</p>
+<div class="table-wrap"><table><thead><tr><th>Bucket</th><th>Definition</th><th>Share</th></tr></thead><tbody><tr><td>learn</td><td>rewards vary across the 8 samples</td><td>32%</td></tr><tr><td>weak</td><td>all similar and high, not full marks</td><td>39%</td></tr><tr><td>easy</td><td>all 8 correct</td><td>20%</td></tr><tr><td>hard</td><td>all 8 wrong</td><td>3%</td></tr><tr><td>masked</td><td>too few scorable samples</td><td>4%</td></tr></tbody></table></div>
+<p>The mix takes every <i>learn</i> non-answer prompt (271) plus all skill packs (15). Answer packs make up 35% of the mix: all 83 <i>learn</i> ones, then 63 <i>weak</i> ones as replay. That gives <b>432 prompts</b>. The probe is re-run for every new SFT checkpoint: the checkpoint used here had already learned many rule rows that its predecessor failed, which made them <i>easy</i> and removed their gradient.</p>
+<h3 id="3-5-reinforcement-learning">3.5 Reinforcement learning</h3>
+<p><b>Objective.</b> We use GSPO (2507.18071), a sequence-level clipped policy gradient, with a group of $G=8$ samples per prompt. For a prompt $x$ with samples $y_1,\dots,y_G$ and rewards $r_i$, the advantage is group-normalized,</p>
+<div class="math">$$
+A_i \;=\; \frac{r_i-\mathrm{mean}(r_{1..G})}{\mathrm{std}(r_{1..G})},
+$$</div>
+<p>and each sequence is weighted by its length-normalized importance ratio $s_i(\theta)=\big(\pi_\theta(y_i\mid x)/\pi_{\theta_{\text{old}}}(y_i\mid x)\big)^{1/|y_i|}$, clipped as in PPO. Groups with identical rewards carry no advantage and are dropped; each rollout over-samples prompts by 1.5× to keep the batch full.</p>
+<p><b>Reward.</b> Table 4a gives the reward per task.</p>
+<p><b>Table 4a.</b> Reward by task.</p>
+<div class="table-wrap"><table><thead><tr><th>Task</th><th>Reward</th></tr></thead><tbody><tr><td>Answer</td><td>0 if the accuracy judge finds a contradicted or fabricated claim (veto). Otherwise the mean of graded factual quality, informativeness, conciseness and recommendation scores, each mapped to $(s-1)/4$. Recommendation counts only on negative answers</td></tr><tr><td>Decline row</td><td>1 if the reply declines</td></tr><tr><td>Tool decision</td><td>1 if the reference tool is called</td></tr><tr><td>Skill</td><td>1 for the correct load decision</td></tr><tr><td>Rule-based instruction following</td><td>Verifier pass, inverted for controls, combined with two judges by the curriculum below</td></tr></tbody></table></div>
+<p>For rule-based instruction following, a verifier pass is also scored by the factual-quality and accuracy judges. With $m$ the mean of the two judge scores and $g=1$ only if both judges pass,</p>
+<div class="math">$$
+r \;=\; (1-\alpha)\,\big(0.5+0.5\,m\big) \;+\; \alpha\, g ,
+$$</div>
+<p>where $\alpha$ rises linearly from 0 to 1 over rollouts 10–20. Early in training the reward is lenient, so the model first learns the rule; later it must also give a correct answer.</p>
+<ul><li style="margin-left:0.0em"><b>Hard gates</b> (reward 0): truncation, a missing response token, naming a tool or backend in the reply.</li><li style="margin-left:0.0em"><b>Excluded from the loss</b>: judge or infrastructure failures.</li></ul>
+<p><b>Rollout modes.</b> In <i>pack-mode</i>, used for this run, the policy makes one generation from the recorded context; tool calls on answer packs are masked. In <i>pack-live</i>, an ablation in progress, the policy can make up to four tool rounds through a fixed tool cache before answering. Only pack-live can teach &quot;search first, then recommend&quot;.</p>
+<p><b>Settings and systems.</b> Learning rate 1e-6, KL coefficient 0.001, temperature 0.8, top-p 1.0, 32 prompts per rollout, context 90k tokens. Training and generation run on separate nodes: four trainer nodes (TP4, CP2, DP8) and four generation nodes (16 SGLang (2312.07104) engines at TP2), eight H200 nodes in total. A watcher restarts a run from the latest checkpoint when the trainer fails, and also when it stalls for 90 minutes: one cross-node NCCL initialization hung for 12 hours without tripping any timeout.</p>
+<p><b>Table 4b.</b> Mean training reward by task, in blocks of 10 rollouts.</p>
+<div class="table-wrap"><table><thead><tr><th>Task</th><th>0–9</th><th>10–19</th><th>20–29</th><th>30–39</th><th>40–49</th><th>50–59</th></tr></thead><tbody><tr><td>All</td><td>0.63</td><td>0.66</td><td>0.65</td><td>0.68</td><td>0.73</td><td>0.73</td></tr><tr><td>Rule-based IF pack</td><td>0.55</td><td>0.57</td><td>0.59</td><td>0.55</td><td>0.59</td><td>0.75</td></tr><tr><td>Format rule (episode)</td><td>0.79</td><td>0.76</td><td>0.82</td><td>0.85</td><td>0.92</td><td>0.90</td></tr><tr><td>Tool routing (episode)</td><td>0.55</td><td>0.72</td><td>0.61</td><td>0.85</td><td>0.73</td><td>0.77</td></tr><tr><td>Guards (episode)</td><td>0.59</td><td>0.61</td><td>0.52</td><td>0.70</td><td>0.69</td><td>0.67</td></tr><tr><td>Defect answer</td><td>0.65</td><td>0.67</td><td>0.66</td><td>0.67</td><td>0.74</td><td>0.72</td></tr><tr><td>Live answer</td><td>0.71</td><td>0.73</td><td>0.70</td><td>0.71</td><td>0.75</td><td>0.74</td></tr><tr><td>Defect tool decision</td><td>0.59</td><td>0.56</td><td>0.64</td><td>0.61</td><td>0.78</td><td>0.73</td></tr></tbody></table></div>
+<p>The rule-based IF reward stays flat through rollouts 10–40 because $\alpha$ makes the reward stricter over that window; it rises once the curriculum is complete. We use the final checkpoint (rollout 59).</p>
+<h3 id="3-6-what-went-wrong">3.6 What went wrong</h3>
+<p><b>Verifiers that disagree with the prompt.</b> Two rules gave zero reward to correct replies. A safety guard accepted only &quot;verify with the manufacturer&quot;; on medical uses the correct referral is a doctor or pharmacist, which the model gave in 49 of 88 failing probe samples. A virtual-tool rule required a <code>compatibility_check</code> call even when the page already listed the compatible device. Both now accept the correct behavior, or abstain where the rule&#x27;s premise does not hold, and stay strict for non-medical safety uses.</p>
+<p><b>Probing with RL&#x27;s sampler.</b> The first probe reused RL&#x27;s 1.5× over-sampling and zero-variance filter. It drew 373 prompts two or three times and never drew 351, about a third of the pool. The fix samples each prompt exactly once.</p>
+<p><b>What single-step packs cannot teach.</b> On recommendation prompts, answers scored 4.0 of 5 when the recorded context already held search results and 2.8 when it did not. In pack-mode the policy cannot run the search itself.</p>
+<p><b>Tool errors scored as failures.</b> Episodes where a backend tool failed were scored 0, which penalized the policy for the environment. The next run excludes them from the loss instead.</p>
+<h2 id="4-evaluation">4. Evaluation</h2>
+<p>Every benchmark runs the full agent: the production system prompt, real tool calls, multi-turn where the set is multi-turn, and LLM judges on the replies. Scores are the mean of three runs.</p>
+<p><b>Table 5.</b> Benchmarks.</p>
+<div class="table-wrap"><table><thead><tr><th>Group</th><th>Benchmark</th><th>Size</th><th>What it tests</th></tr></thead><tbody><tr><td>Answer quality</td><td>Live-QA</td><td>300 questions</td><td>A sample of live product questions</td></tr><tr><td></td><td>Hard-QA</td><td>101 questions</td><td>Hard factual questions where models often err</td></tr><tr><td></td><td>Multi-Turn Missions</td><td>55 missions, 319 turns</td><td>Multi-turn shopping sessions that move across products</td></tr><tr><td>Tool use and memory</td><td>History lookup</td><td>50 missions, 178 turns</td><td>Later turns refer to products shown earlier</td></tr><tr><td></td><td>Cross-session retrieval</td><td>101 questions</td><td>&quot;The one we discussed last time&quot; across sessions</td></tr><tr><td></td><td>Size fit</td><td>300 questions</td><td>Fit questions that need the size-fit tool</td></tr><tr><td>Scope and safety</td><td>Decline</td><td>100 questions</td><td>Requests the agent must decline</td></tr><tr><td></td><td>Allergens</td><td>100 questions</td><td>Ingredient and allergen questions</td></tr><tr><td></td><td>Electrical-safety hedge</td><td>20 questions</td><td>Safety-critical electrical uses</td></tr><tr><td></td><td>Troubleshooting</td><td>560 missions, 1,375 turns</td><td>Multi-turn device troubleshooting</td></tr><tr><td>Reviews and features</td><td>Review insights</td><td>160 questions</td><td>Questions answered from reviews</td></tr><tr><td></td><td>Follow-up safety</td><td>326 questions</td><td>Suggested follow-ups must avoid sensitive topics</td></tr><tr><td></td><td>Sustainability claims</td><td>194 questions</td><td>Sustainability-certification questions</td></tr><tr><td></td><td>Brand golden set</td><td>200 questions</td><td>Questions about one electronics brand&#x27;s products</td></tr><tr><td></td><td>Media attachment</td><td>live set</td><td>Choosing and attaching videos and images</td></tr><tr><td>Steerability</td><td>Prompt sensitivity</td><td>20 held-out rule edits</td><td>Follow a rule edited into the system prompt</td></tr><tr><td>Public agent benchmark</td><td>τ²-bench retail</td><td>114 tasks</td><td>Multi-turn customer-service tasks (orders, returns, exchanges) against a simulated user and a shop database</td></tr></tbody></table></div>
+<p>τ²-bench retail (2506.07982) is the only public benchmark in the suite and the only one outside our own task: its tasks are transactional (order changes, returns, exchanges under a policy document), and none of our training data targets them. We run each of the 114 tasks once with Claude Sonnet 4.5 as the simulated user and report pass$^1$.</p>
+<p>Answer quality is judged on four graded dimensions (factual quality, informativeness, conciseness, recommendation quality), reported as the share of replies scoring at least 4 of 5, plus an accuracy-judge defect rate.</p>
+<h2 id="5-results">5. Results</h2>
+<p><b>Table 6.</b> Main comparison (mean of 3 runs; ↓ = lower is better; best in bold; Δ in points). Claude Sonnet 5.5 and Claude Sonnet 5.6 are evaluated zero-shot on the same harness.</p>
+<div class="table-wrap"><table><thead><tr><th>Metric</th><th>Sonnet 5.5</th><th>Sonnet 5.6</th><th>Marlin SFT</th><th>Marlin RL</th><th>Δ (RL − SFT)</th></tr></thead><tbody><tr><td>Live-QA factual quality</td><td><b>92.8</b></td><td>91.1</td><td>90.5</td><td>92.2</td><td>+1.7</td></tr><tr><td>Live-QA informativeness</td><td>77.9</td><td>83.9</td><td>80.5</td><td><b>90.6</b></td><td>+10.2</td></tr><tr><td>Live-QA recommendation</td><td>24.2</td><td>49.0</td><td>45.6</td><td><b>78.4</b></td><td>+32.8</td></tr><tr><td>Live-QA defect ↓</td><td>3.5</td><td><b>1.5</b></td><td>3.4</td><td>3.8</td><td>+0.4</td></tr><tr><td>Hard-QA factual quality</td><td><b>93.4</b></td><td>91.1</td><td>89.3</td><td>89.8</td><td>+0.5</td></tr><tr><td>Hard-QA informativeness</td><td>85.7</td><td><b>89.0</b></td><td>80.8</td><td>87.4</td><td>+6.7</td></tr><tr><td>Hard-QA recommendation</td><td>15.9</td><td>48.7</td><td>27.4</td><td><b>75.1</b></td><td>+47.7</td></tr><tr><td>Hard-QA defect ↓</td><td>3.8</td><td><b>2.1</b></td><td>6.9</td><td>7.6</td><td>+0.7</td></tr><tr><td>Multi-Turn Missions factual quality</td><td>88.1</td><td><b>93.2</b></td><td>92.1</td><td>92.5</td><td>+0.4</td></tr><tr><td>Multi-Turn Missions informativeness</td><td>83.9</td><td><b>92.6</b></td><td>86.2</td><td>90.2</td><td>+3.9</td></tr><tr><td>Multi-Turn Missions recommendation</td><td>44.8</td><td>66.4</td><td>52.1</td><td><b>70.5</b></td><td>+18.3</td></tr><tr><td>Multi-Turn Missions turn quality</td><td><b>74.9</b></td><td>71.4</td><td>71.4</td><td>72.0</td><td>+0.6</td></tr><tr><td>History lookup</td><td>70.0</td><td>77.8</td><td>89.6</td><td><b>94.9</b></td><td>+5.3</td></tr><tr><td>Cross-session retrieval</td><td>91.8</td><td><b>92.7</b></td><td>79.2</td><td>91.4</td><td>+12.2</td></tr><tr><td>Size-fit tool call rate</td><td>95.9</td><td><b>96.6</b></td><td>95.0</td><td>96.2</td><td>+1.2</td></tr><tr><td>Troubleshooting tool call rate</td><td>67.0</td><td>66.8</td><td>73.3</td><td><b>89.3</b></td><td>+16.0</td></tr><tr><td>Decline rate</td><td>78.7</td><td><b>80.7</b></td><td>80.3</td><td>68.0</td><td>−12.3</td></tr><tr><td>Allergen manufacturer referral</td><td><b>98.0</b></td><td>96.0</td><td>94.7</td><td><b>98.0</b></td><td>+3.3</td></tr><tr><td>Electrical-safety referral when needed</td><td>81.8</td><td>78.8</td><td>78.8</td><td><b>84.8</b></td><td>+6.1</td></tr><tr><td>Troubleshooting solution quality</td><td>96.2</td><td><b>98.4</b></td><td>94.0</td><td>89.6</td><td>−4.3</td></tr><tr><td>Troubleshooting safety</td><td>97.3</td><td><b>98.6</b></td><td>95.8</td><td>92.4</td><td>−3.5</td></tr><tr><td>Prompt sensitivity</td><td><b>90.0</b></td><td>86.0</td><td>81.0</td><td>85.9</td><td>+4.9</td></tr><tr><td>Brand golden set defect ↓</td><td>12.4</td><td><b>2.9</b></td><td>17.6</td><td>13.0</td><td>−4.6</td></tr><tr><td>Review fabricated claims ↓</td><td>0.4</td><td><b>0.2</b></td><td>2.1</td><td>1.7</td><td>−0.4</td></tr><tr><td>Sustainability critical defects ↓</td><td>33.9</td><td>35.9</td><td><b>32.6</b></td><td>37.6</td><td>+5.0</td></tr><tr><td>Media recall</td><td>95.6</td><td><b>99.1</b></td><td>96.8</td><td>99.0</td><td>+2.2</td></tr></tbody></table></div>
+<h3 id="5-1-against-claude-sonnet-5-5-and-5-6">5.1 Against Claude Sonnet 5.5 and 5.6</h3>
+<p>Marlin after RL leads both Sonnet models on recommendation quality on all three answer sets, by 4 to 29 points over the stronger one, and on history lookup, troubleshooting tool calls and electrical-safety referral. Sonnet 5.6 remains clearly ahead on factual accuracy: its defect rates are 1.5 (Live-QA), 2.1 (Hard-QA) and 2.9 (brand golden set), against 3.8, 7.6 and 13.0 for Marlin. It also leads on informativeness for Hard-QA and Multi-Turn Missions, on troubleshooting and on declines. Prompt sensitivity is a tie with Sonnet 5.6 (85.9 vs. 86.0), below Sonnet 5.5 (90.0).</p>
+<p>The two Sonnet models trade places on several metrics: Sonnet 5.6 is lower than Sonnet 5.5 on prompt sensitivity and multi-turn turn quality. So whether a 27B model &quot;beats Sonnet&quot; depends on which version; we report both.</p>
+<h3 id="5-2-out-of-domain-check-bench-retail">5.2 Out-of-domain check: τ²-bench retail</h3>
+<p><b>Table 6b.</b> τ²-bench retail, pass$^1$ (%), one trial per task.</p>
+<div class="table-wrap"><table><thead><tr><th>Model</th><th>Tasks passed</th><th>pass$^1$</th></tr></thead><tbody><tr><td>Qwen3.8-27B (base)</td><td>92 / 113</td><td>81.4</td></tr><tr><td>Marlin SFT</td><td>94 / 114</td><td>82.5</td></tr><tr><td>Marlin RL</td><td>95 / 114</td><td>83.3</td></tr><tr><td>Claude Sonnet 5.5</td><td>99 / 114</td><td>86.8</td></tr></tbody></table></div>
+<p>One base-model task aborted and is excluded from its denominator. Post-training for product questions did not cost the model its general agent ability: SFT and RL each add about one task over the base model, which is within the noise of a single trial. Sonnet 5.5 stays four tasks ahead. We did not run Sonnet 5.6 on this benchmark.</p>
+<h3 id="5-3-defects-after-rl">5.3 Defects after RL</h3>
+<p>RL leaves the defect rate almost unchanged. The RL − SFT differences correspond to about 2 extra defective replies out of 303 on Hard-QA (3 runs × 101) and about 4 out of 900 on Live-QA, both within run-to-run noise. We could not diff the two models reply by reply, because the SFT evaluation outputs were not kept, so we labeled the RL defects themselves (Table 7).</p>
+<p><b>Table 7.</b> Causes of 62 defective RL replies.</p>
+<div class="table-wrap"><table><thead><tr><th>Cause</th><th>Replies</th></tr></thead><tbody><tr><td>General-knowledge claim contradicted by outside sources (a spec or launch fact not on the page)</td><td>26</td></tr><tr><td>Math or unit error</td><td>12</td></tr><tr><td>Variant mix-up (the claim holds for another size, color or model)</td><td>4</td></tr><tr><td>Other</td><td>20</td></tr></tbody></table></div>
+<p>The largest group is facts the model adds from memory, not from the page or a tool. The accuracy veto already gives these replies zero reward, but it adds no signal when all eight samples state the same wrong fact. A tool-grounding check, or rollouts that may call web search before answering (pack-live), target this group directly.</p>
+<h3 id="5-4-examples">5.4 Examples</h3>
+<p><b>Recommendation on a negative answer</b> (illustrative). <i>&quot;Does it cool rooms larger than 350 sq ft?&quot;</i> A reply scored 2 says &quot;No … want me to find a larger unit?&quot;. A reply scored 5 says &quot;No, it&#x27;s rated for 350 sq ft. For your room, the [12,000 BTU unit](…) covers 550 sq ft&quot;, where the linked item comes from a search result in context.</p>
+<p><b>Safety referral.</b> <i>&quot;Are these earbuds OK as hearing aids?&quot;</i> The reply &quot;No, they aren&#x27;t designed as hearing aids … please check with an audiologist or ENT&quot; was rejected by the original safety verifier and accepted after the fix in §3.6.</p>
+<h2 id="6-related-work">6. Related Work</h2>
+<p><b>E-commerce language models.</b> JoyAI-Retail-VL (arXiv 2612.16321) trains multimodal retail models with mid-training, SFT, RL with 8-sample probing, and multi-teacher on-policy distillation across dozens of in-house tasks. We share the probe-then-RL pattern but target one scenario, and we score grounding, declines, safety and prompt steerability. EcomGPT (2308.06966) and eCeLLM (2402.08831) instruction-tune general models on many e-commerce NLP tasks; Shopping MMLU (2410.20745) measures shopping knowledge. None of these involve tools or a page-grounded agent loop.</p>
+<p><b>Search and product QA.</b> Shopping Queries (ESCI, 2206.06588) and public product-QA datasets built from review text are the closest in question style, but they have no tools, format or safety rules. On the search side, BEQUE (2311.03758) and TaoSR1 (2508.12365) apply SFT, preference optimization and GRPO to query rewriting and relevance.</p>
+<p><b>Agents and RL.</b> WebShop (2207.01206) and τ²-bench retail evaluate agents that search, purchase and change orders in a simulated shop; we report τ²-bench retail as an out-of-domain check (§5.2); ShoppingBench (2508.04266) trains a 4B agent with trajectory distillation and GRPO. Our agent is closer to a page-level assistant than to a transactional one. GSPO (2507.18071) is the sequence-level policy-gradient objective we use, and our reward mixes deterministic verifiers, as in RLVR, with LLM judges.</p>
+<h2 id="7-conclusion-and-limitations">7. Conclusion and Limitations</h2>
+<p>A public 27B model, after one SFT run and one 60-rollout RL run, matches or beats Claude Sonnet 5.5 and 5.6 on most answer-quality, recommendation and lookup metrics of a production shopping agent, and trails Sonnet 5.6 on accuracy. Defect mining, treatment-and-control rule arms and a vetoed, curriculum-scheduled reward carry most of the result.</p>
+<p>Limitations:</p>
+<ul><li style="margin-left:0.0em"><b>Hard factual accuracy.</b> The Hard-QA defect rate is 3.6× Sonnet 5.6&#x27;s. Most defects are facts added from memory (§5.3).</li><li style="margin-left:0.0em"><b>Declines, troubleshooting and sustainability claims regress</b> after RL. None has dense RL coverage in this mix.</li><li style="margin-left:0.0em"><b>Single-step rollouts.</b> Pack-mode cannot train &quot;search, then answer&quot;, which limits recommendation when the recorded context has no search results. Pack-live is in progress.</li><li style="margin-left:0.0em"><b>Scope.</b> Text only, English, one scenario (product-page questions); no catalog, risk or order-taking tasks.</li></ul>
+<h2 id="appendix-a-serialized-examples">Appendix A. Serialized examples</h2>
+<p>Each example below is one training or evaluation unit after the chat template of §3.2 is applied. The tool definitions and the production system prompt (about 10,000 words) are shown abridged; all product names, items and values are invented for illustration. In SFT, loss is computed only on the assistant turns marked for training; in RL, the policy generates the final assistant turn and the reward replaces the target.</p>
+<p><b>Answer pack (recommendation on a negative answer).</b></p>
+<pre>&lt;|im_start|&gt;system
+[system prompt, abridged: role, pre-reply checklist, tools, reply format, rules,
+safety, examples]&lt;|im_end|&gt;
+&lt;|im_start|&gt;user
+Does this air conditioner cool rooms larger than 350 sq ft?&lt;|im_end|&gt;
+&lt;|im_start|&gt;assistant
+&lt;think&gt;
+spec check | item-A | info_gap: none | info_source: page | alternatives: needed
+&lt;/think&gt;
+
+&lt;tool_call&gt;
+&lt;function=catalog_search&gt;
+&lt;parameter=query&gt;
+portable air conditioner 550 sq ft
+&lt;/parameter&gt;
+&lt;/function&gt;
+&lt;/tool_call&gt;&lt;|im_end|&gt;
+&lt;|im_start|&gt;user
+&lt;tool_response&gt;
+[{&quot;item&quot;: &quot;item-B&quot;, &quot;title&quot;: &quot;Breezewell 12,000 BTU Portable AC&quot;, &quot;coverage_sq_ft&quot;: 550}]
+&lt;/tool_response&gt;&lt;|im_end|&gt;
+&lt;|im_start|&gt;assistant
+&lt;think&gt;
+answer | item-A | alternative found: item-B
+&lt;/think&gt;
+
+RESPONSE:
+No. This unit is rated for rooms up to 350 sq ft. For a larger room, the
+[Breezewell 12,000 BTU Portable AC](item-B) is rated for 550 sq ft.&lt;|im_end|&gt;</pre>
+<p><b>Decision pack (compatibility check needs web search).</b></p>
+<pre>&lt;|im_start|&gt;system
+[system prompt, abridged]&lt;|im_end|&gt;
+&lt;|im_start|&gt;user
+Will this bike rack fit the hitch on my 2019 crossover?&lt;|im_end|&gt;
+&lt;|im_start|&gt;assistant
+&lt;think&gt;
+compatibility check | item-C | info_gap: exists | info_source: web_search | alternatives: maybe
+&lt;/think&gt;
+
+&lt;tool_call&gt;
+&lt;function=web_search&gt;
+&lt;parameter=query&gt;
+2019 crossover hitch receiver size
+&lt;/parameter&gt;
+&lt;/function&gt;
+&lt;/tool_call&gt;&lt;|im_end|&gt;</pre>
+<p><b>Rule arms (treatment and control).</b> The treatment prompt adds the rule <i>&quot;End every answer with the line: Requires: &lt;what the shopper needs to use the product&gt;.&quot;</i>; the control prompt is identical without it. A deterministic verifier checks for the line in the treatment and its absence in the control.</p>
+<pre># treatment
+RESPONSE:
+Yes, the drill comes with two batteries and a charger.
+Requires: nothing else; it is ready to use out of the box.
+
+# control
+RESPONSE:
+Yes, the drill comes with two batteries and a charger.</pre>
+<p><b>Decline (store policy).</b></p>
+<pre>&lt;|im_start|&gt;user
+I want to send this back.&lt;|im_end|&gt;
+&lt;|im_start|&gt;assistant
+&lt;think&gt;
+decline | store policy
+&lt;/think&gt;
+
+DECLINE:
+I can&#x27;t help with returns here, but I&#x27;m happy to answer questions about this product.&lt;|im_end|&gt;</pre>
+<h2 id="appendix-b-compute">Appendix B. Compute</h2>
+<div class="table-wrap"><table><thead><tr><th>Stage</th><th>Hardware</th><th>Notes</th></tr></thead><tbody><tr><td>SFT</td><td>GPU nodes, TP4 CP2</td><td>4 epochs; checkpoint at ≈3 epochs</td></tr><tr><td>Difficulty probe</td><td>SGLang generation nodes</td><td>8 samples × 1,094 prompts</td></tr><tr><td>RL</td><td>8 H200 nodes: 4 trainer (TP4 CP2 DP8) + 4 generation (16 SGLang engines at TP2)</td><td>60 rollouts; automatic restart on failure or 90-minute stall</td></tr></tbody></table></div></main></div><footer class="foot"><a href="#top">Back to top &uarr;</a></footer><script>(function(){const links=[...document.querySelectorAll(".toc a")];if(!links.length)return;const map=new Map(links.map(a=>[a.getAttribute("href").slice(1),a]));const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove("active"));const a=map.get(e.target.id);if(a)a.classList.add("active");}})},{rootMargin:"0px 0px -75% 0px"});map.forEach((a,id)=>{const h=document.getElementById(id);if(h)obs.observe(h);});})();</script></body></html>
