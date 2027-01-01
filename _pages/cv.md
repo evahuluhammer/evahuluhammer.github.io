@@ -20,7 +20,7 @@ Education
 
 Experience
 ======
-* 2022–present: Applied Scientist II, Amazon Store Foundational AI
+* 2022–present: Applied Scientist, Amazon Store Foundational AI
   * Foundation models and large language models for shopping search, retrieval, and recommendation.
   * Reinforcement learning and policy optimization, LLM-based embeddings, generative recommenders, and small language model pre/mid/post-training.
 

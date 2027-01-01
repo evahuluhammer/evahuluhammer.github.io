@@ -6,13 +6,13 @@ redirect_from:
   - /about.html
 ---
 
-I am an Applied Scientist II at Amazon Store Foundational AI, where I build large language models for shopping agents, search, and recommendation. My research centers on reinforcement learning and policy optimization for large language models, and on stochastic and zeroth-order optimization. I received my Ph.D. in Applied Mathematics ([GGAM](http://appliedmath.ucdavis.edu/)) from UC Davis in March 2022.
+I am an Applied Scientist at Amazon Store Foundational AI, where I build large language models for shopping agents, search, and recommendation. My research centers on reinforcement learning and policy optimization for large language models, and on stochastic and zeroth-order optimization. I received my Ph.D. in Applied Mathematics ([GGAM](http://appliedmath.ucdavis.edu/)) from UC Davis in March 2022.
 
 [Google Scholar](https://scholar.google.com/citations?hl=en&user=40szSMwAAAAJ)
 
 Experience
 ======
-**Applied Scientist II, Amazon Store Foundational AI** (2022–present)
+**Applied Scientist, Amazon Store Foundational AI** (2022–present)
 
 * **Shopping agents and reinforcement learning (2026).** Post-train tool-using shopping agents with SFT and RL, combining verifiable rewards with LLM-judge rewards. Build synthetic-data pipelines and answer-quality judges, and mentored an intern on a personalized search agent over long shopping histories.
 * **Behavior foundation LLM (2025–2026).** Train LLMs that reason over shopping histories to infer customer intent and preferences, through continued pre-training, long-context extension, and rubric-based RL.
